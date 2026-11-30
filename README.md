@@ -1,0 +1,39 @@
+# GLPI 11 Production-Ready Docker Stack
+
+Opinionated, production-oriented Docker Compose stack for **GLPI 11** designed for ITSM/ESM deployments, plugin development, and clean staging labs.
+
+## Architecture
+- **Application:** Official `glpi/glpi:11.0` image with isolated PHP tuning (`config/php/glpi.ini`) and a bind-mounted `plugins/` directory for custom extensions.
+- **Database:** `mariadb:11.4` configured with `utf8mb4`, `innodb_buffer_pool_size`, `skip-name-resolve`, and healthchecks.
+- **Cache:** `redis:7-alpine` with `allkeys-lru` eviction policy for GLPI core caching.
+- **Operations:** Included automation scripts for MariaDB timezone activation + Redis wiring (`scripts/init-production.sh`) and hot database backups with 7-day retention (`scripts/backup.sh`).
+
+## Quick Start
+1. Clone the repository and create your environment file:
+
+    git clone https://github.com/PSilva001/glpi11-production-stack.git
+    cd glpi11-production-stack
+    cp .env.example .env
+
+2. Edit `.env` with strong passwords and start the stack:
+
+    docker compose up -d
+
+3. Wait ~30 seconds for GLPI 11 auto-installation to finish, then run the post-install tuning script (timezones + Redis cache):
+
+    ./scripts/init-production.sh
+
+4. Access GLPI at `http://localhost:8080` (default admin credentials: `glpi` / `glpi` — change immediately).
+
+## Backups
+Run on demand or schedule via host `cron`:
+
+    ./scripts/backup.sh
+
+## Author
+**Pedro Silva** — ITSM & Platform Engineer  
+- GitHub: [PSilva001](https://github.com/PSilva001)  
+- LinkedIn: [pedromosilva01](https://www.linkedin.com/in/pedromosilva01/)
+
+## License
+GPLv3+

@@ -1,0 +1,9 @@
+.env
+.DS_Store
+.vscode/
+*.bak
+*.log
+backups/*
+!backups/.gitkeep
+plugins/*
+!plugins/.gitkeep

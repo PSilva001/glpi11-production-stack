@@ -1,0 +1,67 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: glpi11-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${GLPI_DB_NAME}
+      MARIADB_USER: ${GLPI_DB_USER}
+      MARIADB_PASSWORD: ${GLPI_DB_PASSWORD}
+      TZ: ${TZ:-Europe/Lisbon}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./config/mariadb/glpi.cnf:/etc/mysql/conf.d/glpi.cnf:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - glpi_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: glpi11-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - glpi_net
+
+  glpi:
+    image: glpi/glpi:11.0
+    container_name: glpi11-app
+    restart: unless-stopped
+    ports:
+      - "${GLPI_PORT:-8080}:80"
+    environment:
+      TZ: ${TZ:-Europe/Lisbon}
+      GLPI_DB_HOST: ${GLPI_DB_HOST}
+      GLPI_DB_PORT: ${GLPI_DB_PORT}
+      GLPI_DB_NAME: ${GLPI_DB_NAME}
+      GLPI_DB_USER: ${GLPI_DB_USER}
+      GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD}
+    volumes:
+      - glpi_data:/var/glpi
+      - ./config/php/glpi.ini:/usr/local/etc/php/conf.d/99-glpi-custom.ini:ro
+      - ./plugins:/var/www/glpi/plugins
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - glpi_net
+
+volumes:
+  db_data:
+  glpi_data:
+
+networks:
+  glpi_net:
+    driver: bridge
