@@ -34,7 +34,7 @@ services:
       - glpi_net
 
   glpi:
-    image: glpi/glpi:11.0
+    image: glpi/glpi:${GLPI_VERSION:-12.0}
     container_name: glpi11-app
     restart: unless-stopped
     ports:

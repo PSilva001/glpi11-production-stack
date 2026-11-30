@@ -1,6 +1,6 @@
-# GLPI 11 Production-Ready Docker Stack
+# GLPI 11 / 12 Production-Ready Docker Stack
 
-Opinionated, production-oriented Docker Compose stack for **GLPI 11** designed for ITSM/ESM deployments, plugin development, and clean staging labs.
+Opinionated, production-oriented Docker Compose stack for **GLPI 11 / 12** designed for ITSM/ESM deployments, plugin development, and clean staging labs.
 
 ## Architecture
 - **Application:** Official `glpi/glpi:11.0` image with isolated PHP tuning (`config/php/glpi.ini`) and a bind-mounted `plugins/` directory for custom extensions.
@@ -19,7 +19,7 @@ Opinionated, production-oriented Docker Compose stack for **GLPI 11** designed f
 
     docker compose up -d
 
-3. Wait ~30 seconds for GLPI 11 auto-installation to finish, then run the post-install tuning script (timezones + Redis cache):
+3. Wait ~30 seconds for GLPI 11 / 12 auto-installation to finish, then run the post-install tuning script (timezones + Redis cache):
 
     ./scripts/init-production.sh
 
