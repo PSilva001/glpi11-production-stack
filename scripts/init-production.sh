@@ -6,6 +6,7 @@ if [ ! -f .env ]; then
   echo "Error: .env file not found. Copy .env.example to .env first."
   exit 1
 fi
+# shellcheck source=/dev/null
 source .env
 
 echo "[1/3] Loading MariaDB timezone tables and granting access to '${GLPI_DB_USER}'..."

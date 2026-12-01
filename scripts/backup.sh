@@ -5,6 +5,7 @@ if [ ! -f .env ]; then
   echo "Error: .env file not found."
   exit 1
 fi
+# shellcheck source=/dev/null
 source .env
 
 BACKUP_DIR="./backups"

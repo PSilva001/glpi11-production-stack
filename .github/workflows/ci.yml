@@ -1,0 +1,54 @@
+name: CI - Validate & Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint Bash scripts with ShellCheck
+        run: shellcheck scripts/*.sh
+
+      - name: Prepare .env and validate Docker Compose config
+        run: |
+          cp .env.example .env
+          docker compose config -q
+
+      - name: Start GLPI stack
+        run: docker compose up -d
+
+      - name: Wait for GLPI HTTP response (Smoke Test)
+        run: |
+          for i in $(seq 1 30); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/ || true)
+            echo "Attempt $i: HTTP $STATUS"
+            if [ "$STATUS" = "200" ] || [ "$STATUS" = "302" ]; then
+              echo "GLPI is responding."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "GLPI failed to respond in time."
+          docker compose logs
+          exit 1
+
+      - name: Test Backup and Restore cycle
+        run: |
+          ./scripts/backup.sh
+          LATEST_BACKUP=$(find ./backups -name "glpi_db_*.sql.gz" -type f | sort | tail -n 1)
+          if [ -z "$LATEST_BACKUP" ] || [ ! -s "$LATEST_BACKUP" ]; then
+            echo "Backup file missing or empty!"
+            exit 1
+          fi
+          ./scripts/restore.sh "$LATEST_BACKUP" --yes
+
+      - name: Teardown stack
+        if: always()
+        run: docker compose down -v

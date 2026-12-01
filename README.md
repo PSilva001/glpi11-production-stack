@@ -1,5 +1,7 @@
 # GLPI 11 / 12 Production-Ready Docker Stack
 
+[![CI - Validate & Smoke Test](https://github.com/PSilva001/glpi11-production-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/PSilva001/glpi11-production-stack/actions/workflows/ci.yml)
+
 Opinionated, production-oriented Docker Compose stack for **GLPI 11 / 12** designed for ITSM/ESM deployments, plugin development, and clean staging labs.
 
 ## Architecture
@@ -37,3 +39,8 @@ Run on demand or schedule via host `cron`:
 
 ## License
 GPLv3+
+
+## Restore
+Restore a database backup (includes interactive confirmation; pass `--yes` for automation/CI):
+
+    ./scripts/restore.sh ./backups/glpi_db_YYYYMMDD_HHMMSS.sql.gz
