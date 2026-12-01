@@ -46,11 +46,11 @@ services:
       GLPI_DB_NAME: ${GLPI_DB_NAME}
       GLPI_DB_USER: ${GLPI_DB_USER}
       GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD}
-      GLPI_TRUSTED_REVERSE_PROXIES: ${GLPI_TRUSTED_REVERSE_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
     volumes:
       - glpi_data:/var/glpi
       - ./config/php/glpi.ini:/usr/local/etc/php/conf.d/99-glpi-custom.ini:ro
       - ./plugins:/var/www/glpi/plugins
+      - ./config/glpi/local_define.php:/var/www/glpi/config/local_define.php:ro
     depends_on:
       db:
         condition: service_healthy
