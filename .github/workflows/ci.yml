@@ -19,7 +19,8 @@ jobs:
       - name: Prepare .env and validate Docker Compose config
         run: |
           cp .env.example .env
-          docker compose config -q
+          docker compose --profile proxy config -q
+          docker compose -f docker-compose.yml -f compose.monitoring.yml config -q
 
       - name: Start GLPI stack
         run: docker compose up -d

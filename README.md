@@ -44,3 +44,16 @@ GPLv3+
 Restore a database backup (includes interactive confirmation; pass `--yes` for automation/CI):
 
     ./scripts/restore.sh ./backups/glpi_db_YYYYMMDD_HHMMSS.sql.gz
+
+## Production HTTPS (Caddy Reverse Proxy)
+Set `GLPI_DOMAIN` in `.env` (pointing your DNS A record to the server) and start with the `proxy` profile for automatic Let's Encrypt TLS:
+
+    docker compose --profile proxy up -d
+
+## Optional Monitoring (Prometheus + Grafana)
+Keep observability decoupled from the base stack by launching with the monitoring overlay (bound to `127.0.0.1` by default):
+
+    docker compose -f docker-compose.yml -f compose.monitoring.yml up -d
+
+- **Prometheus:** `http://localhost:9090`
+- **Grafana:** `http://localhost:3000`
